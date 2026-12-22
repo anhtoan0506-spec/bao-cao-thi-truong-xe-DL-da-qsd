@@ -228,6 +228,13 @@
       countEl.textContent = String(activeCount);
       resetBtn.classList.toggle('hidden', activeCount === 0);
     }
+
+    const mobToggle = document.getElementById('btnToggleMobileFilters');
+    const mobSummary = document.getElementById('mobileFilterSummary');
+    if (mobToggle && mobSummary) {
+      mobSummary.textContent = activeCount > 0 ? `${activeCount} đang lọc` : 'Tất cả';
+      mobToggle.classList.toggle('has-active', activeCount > 0);
+    }
   }
 
   function updateFilterBarVisibility() {
@@ -529,6 +536,7 @@
 
     const gridColor = 'rgba(17, 24, 39, 0.06)';
     const tickColor = '#6b7487';
+    const isMobile = window.innerWidth <= 640;
 
     // Chart 1: Top 12 Brands New vs Transfer (Disciplined Ink + Navy)
     const brandRows = C.TABLE1_ROWS
@@ -549,10 +557,10 @@
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'top', labels: { boxWidth: 12, color: '#4b5565' } } },
+        plugins: { legend: { position: 'top', labels: { boxWidth: isMobile ? 10 : 12, font: { size: isMobile ? 11 : 12 }, color: '#4b5565' } } },
         scales: {
-          x: { grid: { display: false }, ticks: { color: tickColor } },
-          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+          x: { grid: { display: false }, ticks: { color: tickColor, maxRotation: isMobile ? 45 : 35, minRotation: isMobile ? 45 : 0, font: { size: isMobile ? 10 : 11 } } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: isMobile ? 10 : 11 } } }
         }
       }
     });
@@ -575,9 +583,9 @@
         }]
       },
       options: {
-        cutout: '64%',
+        cutout: isMobile ? '58%' : '64%',
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { boxWidth: 12, color: '#4b5565' } } }
+        plugins: { legend: { position: isMobile ? 'bottom' : 'right', labels: { boxWidth: isMobile ? 10 : 12, padding: isMobile ? 10 : 12, font: { size: isMobile ? 11 : 12 }, color: '#4b5565' } } }
       }
     });
 
@@ -604,8 +612,8 @@
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
-          y: { grid: { display: false }, ticks: { color: '#111827' } }
+          x: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: isMobile ? 10 : 11 } } },
+          y: { grid: { display: false }, ticks: { color: '#111827', font: { size: isMobile ? 10 : 11 } } }
         }
       }
     });
@@ -636,7 +644,7 @@
             borderColor: '#94a3b8',
             backgroundColor: 'rgba(148, 163, 184, 0.14)',
             borderWidth: 2,
-            pointRadius: 3,
+            pointRadius: isMobile ? 2.5 : 3,
             pointBackgroundColor: '#94a3b8',
             tension: 0.25,
             fill: true
@@ -647,7 +655,7 @@
             borderColor: '#0a2c5c',
             backgroundColor: 'rgba(10, 44, 92, 0.08)',
             borderWidth: 2.5,
-            pointRadius: 4,
+            pointRadius: isMobile ? 3 : 4,
             pointBackgroundColor: '#0a2c5c',
             tension: 0.25,
             fill: true
@@ -656,10 +664,10 @@
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'top', labels: { boxWidth: 12, color: '#4b5565' } } },
+        plugins: { legend: { position: 'top', labels: { boxWidth: isMobile ? 10 : 12, font: { size: isMobile ? 11 : 12 }, color: '#4b5565' } } },
         scales: {
-          x: { grid: { display: false }, ticks: { color: tickColor } },
-          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }
+          x: { grid: { display: false }, ticks: { color: tickColor, font: { size: isMobile ? 10 : 11 } } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: isMobile ? 10 : 11 } } }
         }
       }
     });
@@ -710,8 +718,8 @@
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
-          y: { grid: { display: false }, ticks: { color: '#111827' } }
+          x: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: isMobile ? 10 : 11 } } },
+          y: { grid: { display: false }, ticks: { color: '#111827', font: { size: isMobile ? 10 : 11 } } }
         }
       }
     });
@@ -1131,7 +1139,7 @@
       body += `</tr>`;
     });
 
-    return `<table class="rpt-table"><thead>${h1}${h2}</thead><tbody>${body}</tbody></table>`;
+    return `<table class="rpt-table rpt-table-t1"><thead>${h1}${h2}</thead><tbody>${body}</tbody></table>`;
   }
 
   function buildTable2Html(visPeriods, periods) {
@@ -1175,7 +1183,7 @@
     });
     body += `</tr>`;
 
-    return `<table class="rpt-table"><thead>${h1}${h2}</thead><tbody>${body}</tbody></table>`;
+    return `<table class="rpt-table rpt-table-t2"><thead>${h1}${h2}</thead><tbody>${body}</tbody></table>`;
   }
 
   function buildTable3Html(visPeriods, periods) {
@@ -1223,7 +1231,7 @@
     visPeriods.forEach((pd, pIdx) => { body += rowCells(pVals[pIdx].grand, pd); });
     body += `</tr>`;
 
-    return `<table class="rpt-table"><thead>${h1}${h2}</thead><tbody>${body}</tbody></table>`;
+    return `<table class="rpt-table rpt-table-t3"><thead>${h1}${h2}</thead><tbody>${body}</tbody></table>`;
   }
 
   async function triggerExportThreeTables() {
@@ -1274,6 +1282,28 @@
   function wireEvents() {
     document.querySelectorAll('.nav-tab').forEach(b => {
       b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+    const mobFilterBtn = document.getElementById('btnToggleMobileFilters');
+    const filterBar = document.getElementById('globalFilterBar');
+    if (mobFilterBtn && filterBar) {
+      mobFilterBtn.addEventListener('click', () => {
+        const isOpen = filterBar.classList.toggle('mobile-open');
+        mobFilterBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+    let lastIsMobile = window.innerWidth <= 640;
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const nowMobile = window.innerWidth <= 640;
+        if (nowMobile !== lastIsMobile) {
+          lastIsMobile = nowMobile;
+          if (state.activeTab === 'dashboard' && getYearMonths().length > 0) {
+            renderDashboard();
+          }
+        }
+      }, 150);
     });
     const applyFiltersAndRender = () => {
       populateFilterDropdowns();
