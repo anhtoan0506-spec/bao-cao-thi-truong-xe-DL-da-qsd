@@ -1,6 +1,8 @@
 // /api/data — Cloud Sync & Server-Side Regional Company Isolation
 const {
+  listBlobs,
   getEncryptedJson,
+  getEncryptedJsonFromUrl,
   putEncryptedJson,
   deleteBlob
 } = require('./_lib/blob');
@@ -11,9 +13,9 @@ const {
   readJsonBody
 } = require('./_lib/auth');
 
-const INDEX_BLOB = 'thaco-data/index.json.enc';
+const MONTHS_PREFIX = 'thaco-data/months/';
 const RULES_BLOB = 'thaco-data/rules.json.enc';
-const monthBlobPath = id => `thaco-data/months/${id}.json.enc`;
+const monthBlobPath = id => `${MONTHS_PREFIX}${id}.json.enc`;
 
 function filterMonthForUser(monthRec, allowedProvSet) {
   if (!allowedProvSet) return monthRec; // ADMIN sees everything
@@ -55,9 +57,9 @@ module.exports = async function handler(req, res) {
       const user = await requireAuth(req, res);
       if (!user) return;
       const allowedProvSet = getAllowedOldProvinceSet(user);
-      const index = (await getEncryptedJson(INDEX_BLOB)) || { months: [] };
-      const list = Array.isArray(index.months) ? index.months : [];
-      const loaded = await Promise.all(list.map(item => getEncryptedJson(monthBlobPath(item.id))));
+      const blobs = await listBlobs(MONTHS_PREFIX);
+      const monthBlobs = blobs.filter(b => b.pathname && b.pathname.endsWith('.json.enc'));
+      const loaded = await Promise.all(monthBlobs.map(b => getEncryptedJsonFromUrl(b.url)));
       const months = loaded
         .filter(Boolean)
         .map(m => filterMonthForUser(m, allowedProvSet))
@@ -93,12 +95,6 @@ module.exports = async function handler(req, res) {
       };
       await putEncryptedJson(monthBlobPath(id), monthPayload);
 
-      const index = (await getEncryptedJson(INDEX_BLOB)) || { months: [] };
-      const entries = (index.months || []).filter(x => x.id !== id);
-      entries.push({ id, year: monthPayload.year, month: monthPayload.month });
-      entries.sort((a, b) => (a.year - b.year) || (a.month - b.month));
-      await putEncryptedJson(INDEX_BLOB, { months: entries });
-
       return res.status(200).json({ ok: true, id, factCount: monthPayload.facts.length });
     }
 
@@ -117,9 +113,6 @@ module.exports = async function handler(req, res) {
       const id = String(url.searchParams.get('id') || '').replace(/[^0-9-]/g, '');
       if (!id) return res.status(400).json({ error: 'Thiếu id tháng.' });
       await deleteBlob(monthBlobPath(id));
-      const index = (await getEncryptedJson(INDEX_BLOB)) || { months: [] };
-      index.months = (index.months || []).filter(x => x.id !== id);
-      await putEncryptedJson(INDEX_BLOB, index);
       return res.status(200).json({ ok: true });
     }
 

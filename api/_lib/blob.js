@@ -71,16 +71,21 @@ async function putEncryptedJson(pathname, obj) {
   return res.json();
 }
 
-async function getEncryptedJson(pathname) {
-  const url = await findBlobUrl(pathname);
+async function getEncryptedJsonFromUrl(url) {
   if (!url) return null;
-  const res = await fetch(url, { cache: 'no-store' });
+  const sep = url.includes('?') ? '&' : '?';
+  const res = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store' });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Blob get error ${res.status}`);
   const rawBuf = Buffer.from(await res.arrayBuffer());
   const dec = decryptBuffer(rawBuf);
   const jsonBuf = zlib.gunzipSync(dec);
   return JSON.parse(jsonBuf.toString('utf8'));
+}
+
+async function getEncryptedJson(pathname) {
+  const url = await findBlobUrl(pathname);
+  return getEncryptedJsonFromUrl(url);
 }
 
 async function deleteBlob(pathname) {
@@ -99,7 +104,9 @@ async function deleteBlob(pathname) {
 }
 
 module.exports = {
+  listBlobs,
   putEncryptedJson,
   getEncryptedJson,
+  getEncryptedJsonFromUrl,
   deleteBlob
 };

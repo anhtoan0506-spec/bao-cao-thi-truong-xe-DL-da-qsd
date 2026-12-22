@@ -1614,14 +1614,14 @@
       btnSyncAll.addEventListener('click', async () => {
         if (!state.cloudMode || !isAdmin()) return;
         btnSyncAll.disabled = true;
+        const origLabel = btnSyncAll.textContent;
         try {
-          const localMonths = await DB.getAllMonths();
+          const localMonths = (await DB.getAllMonths()).filter(m => Array.isArray(m.facts));
           let count = 0;
           for (const m of localMonths) {
-            if (Array.isArray(m.facts)) {
-              await API.publishCloudMonth(m);
-              count++;
-            }
+            btnSyncAll.textContent = `Đang đồng bộ (${count + 1}/${localMonths.length})...`;
+            await API.publishCloudMonth(m);
+            count++;
           }
           const localRules = await DB.getAllCustomRules();
           if (localRules.length) await API.saveCloudRules(localRules);
@@ -1630,6 +1630,7 @@
         } catch (err) {
           showToast('Lỗi đồng bộ: ' + err.message, 'error');
         } finally {
+          btnSyncAll.textContent = origLabel;
           btnSyncAll.disabled = false;
         }
       });
