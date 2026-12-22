@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THACO AUTO — Phân Tích Đăng Ký & Sang Tên Xe Du Lịch</title>
+  <link rel="stylesheet" href="styles.css?v=13" />
+</head>
+<body>
+  <!-- Top Corporate Header -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img src="assets/logo-header.webp" alt="THACO AUTO" class="brand-logo" />
+      <div class="brand-divider" aria-hidden="true"></div>
+      <div class="brand-sub">Phân Tích Đăng Ký &amp; Sang Tên Xe Du Lịch</div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="control-group" title="Chọn năm phân tích">
+        <label for="yearSelect" class="control-label">Năm</label>
+        <select id="yearSelect" class="control-select">
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-outline-light" id="btnQuickUpload">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Tải file tháng
+      </button>
+
+      <button type="button" class="btn btn-accent" id="btnExportReport">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Xuất Báo cáo Excel
+      </button>
+
+      <div id="userMenuWrap" class="user-menu hidden">
+        <span class="user-badge" id="userBadgeText">—</span>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnChangePwd" title="Đổi mật khẩu">Đổi MK</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnLogout" title="Đăng xuất">Thoát</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs" aria-label="Điều hướng chính">
+    <button type="button" class="nav-tab active" data-tab="dashboard">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Tổng quan
+    </button>
+    <button type="button" class="nav-tab" data-tab="import">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+      Nhập &amp; Xử lý dữ liệu
+      <span class="tab-pill" id="pillMonthsCount">0</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="review">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Rà soát &amp; Tự học
+      <span class="tab-pill tab-pill-warn" id="pillReviewCount">0</span>
+    </button>
+    <button type="button" class="nav-tab" data-tab="reports">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>
+      3 Bảng Báo cáo
+    </button>
+    <button type="button" class="nav-tab" data-tab="users" id="navTabUsers">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Quản lý tài khoản
+    </button>
+    <button type="button" class="nav-tab" data-tab="settings">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Cài đặt &amp; Tra cứu
+    </button>
+
+    <div class="nav-right-status" id="reconcileBadge"></div>
+  </nav>
+
+  <!-- Global 4-Dimension Filter Bar (Synchronized for Dashboard & 3 Report Tables) -->
+  <div id="globalFilterBar" class="global-filter-bar" aria-label="Bộ lọc đồng bộ">
+    <div class="global-filter-inner">
+      <div class="gf-title">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        <span>Bộ lọc</span>
+      </div>
+
+      <div class="gf-item">
+        <label for="filterCompany">Công ty tỉnh thành</label>
+        <select id="filterCompany" class="gf-select">
+          <option value="ALL">Tất cả (21 Công ty)</option>
+        </select>
+      </div>
+
+      <div class="gf-item">
+        <label for="filterNewProv">Tỉnh thành mới</label>
+        <select id="filterNewProv" class="gf-select">
+          <option value="ALL">Tất cả (34 tỉnh)</option>
+        </select>
+      </div>
+
+      <div class="gf-item">
+        <label for="filterOldProv">Tỉnh thành cũ</label>
+        <select id="filterOldProv" class="gf-select">
+          <option value="ALL">Tất cả (63 tỉnh)</option>
+        </select>
+      </div>
+
+      <div class="gf-item">
+        <label for="filterUsage">Loại hình xe</label>
+        <select id="filterUsage" class="gf-select">
+          <option value="ALL">Tất cả loại hình</option>
+          <option value="WHITE">Không kinh doanh (Biển trắng)</option>
+          <option value="YELLOW">Kinh doanh dịch vụ (Biển vàng)</option>
+          <option value="BLUE">Xe cơ quan (Biển xanh)</option>
+        </select>
+      </div>
+
+      <div class="gf-item">
+        <label for="filterFuel">Nhiên liệu</label>
+        <select id="filterFuel" class="gf-select">
+          <option value="ALL">Tất cả nhiên liệu</option>
+          <option value="GASOLINE">Xăng</option>
+          <option value="DIESEL">Dầu</option>
+          <option value="EV">Điện</option>
+          <option value="HYBRID">Hybrid</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-outline btn-sm gf-reset hidden" id="btnResetFilters">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Đặt lại (<span id="activeFilterCount">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="section-header">
+        <div>
+          <h1 class="page-title">Tổng quan thị trường xe du lịch</h1>
+          <p class="page-subtitle" id="dashSubtitle">Chưa có dữ liệu tháng nào trong năm 2026. Hãy tải file Excel dữ liệu thô để bắt đầu.</p>
+        </div>
+        <div class="period-bar">
+          <label for="dashPeriodSelect" class="control-label-dark">Kỳ báo cáo:</label>
+          <select id="dashPeriodSelect" class="input-select"></select>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="dashEmptyState" class="empty-card">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+        </div>
+        <h2>Sẵn sàng phân tích dữ liệu đăng ký &amp; sang tên hàng tháng</h2>
+        <p>Tải file Excel dữ liệu thô (ví dụ <code>T6.26.xlsx</code> — hỗ trợ hơn 100.000 dòng). Hệ thống tự động tách <strong>63 Tỉnh cũ / 34 Tỉnh mới</strong>, điền các ô trống <strong>Loại xe / Nhãn hiệu</strong> từ Số khung &amp; Số loại, rồi lập ngay <strong>3 bảng báo cáo chuẩn THACO AUTO</strong>.</p>
+        <button type="button" class="btn btn-primary btn-lg" id="btnEmptyUpload">Chọn file Excel dữ liệu thô (.xlsx)</button>
+      </div>
+
+      <div id="dashContent" class="hidden">
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Tổng ĐK mới (Ô tô con)</div>
+            <div class="kpi-value" id="kpiNew">0</div>
+            <div class="kpi-meta" id="kpiNewMeta">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tổng ĐK sang tên (Ô tô con)</div>
+            <div class="kpi-value" id="kpiTransfer">0</div>
+            <div class="kpi-meta" id="kpiTransferMeta">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Tỷ trọng (QSD / Xe mới)</div>
+            <div class="kpi-value" id="kpiRatio">—</div>
+            <div class="kpi-meta">Toàn thị trường</div>
+          </div>
+          <div class="kpi-card kpi-card-navy">
+            <div class="kpi-label">Các thương hiệu THACO AUTO phân phối (Đăng ký sang tên)</div>
+            <div class="kpi-value" id="kpiThacoTransfer">0</div>
+            <div class="kpi-meta" id="kpiThacoShare">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Nhiên liệu sang tên (4 loại)</div>
+            <div class="kpi-fuel-grid" id="kpiFuelSplit">—</div>
+            <div class="kpi-meta" id="kpiRegionSplit">—</div>
+          </div>
+        </div>
+
+        <!-- Charts Row 1: 2 Charts -->
+        <div class="chart-row-2">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3>Xu hướng đăng ký sang tên theo tháng</h3>
+              <span class="badge-muted">Toàn thị trường vs THACO AUTO</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chartMonthlyTrend"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3>Đăng ký mới và Đăng ký Sang tên</h3>
+              <span class="badge-muted" id="chartBrandNote">Đơn vị: xe</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chartTopBrands"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2: 3 Charts -->
+        <div class="chart-row-3">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3>Tỷ trọng theo thương hiệu thuộc THACO AUTO</h3>
+              <span class="badge-muted">KIA / Mazda / PG+Jeep / BMW</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chartThacoMix"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3>Top 10 dòng xe đăng ký sang tên do THACO AUTO phân phối</h3>
+              <span class="badge-muted">Ô tô con</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chartTopModels"></canvas></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3>Dung lượng thị trường xe đăng ký sang tên theo địa bàn Công ty tỉnh thành THACO AUTO quản lý</h3>
+              <span class="badge-muted" id="chartRegionBadge">Bắc / Nam</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chartTopCompanies"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: IMPORT & DATA CLEANING -->
+    <section id="tab-import" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h1 class="page-title">Nhập &amp; Xử lý dữ liệu thô hàng tháng</h1>
+          <p class="page-subtitle">Tự động thêm cột <strong>TỈNH THÀNH MỚI</strong>, <strong>TỈNH THÀNH CŨ</strong> (theo NQ 202/2025/QH15) và bổ sung ô trống <strong>Loại xe</strong>, <strong>Nhãn hiệu</strong> từ Số khung &amp; Số loại.</p>
+        </div>
+      </div>
+
+      <div class="import-layout">
+        <!-- Upload Dropzone -->
+        <div class="card upload-card">
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Tải lên file Excel">
+            <div class="dropzone-icon">
+              <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <h3>Kéo &amp; thả file Excel (.xlsx) vào đây</h3>
+            <p>hoặc bấm để chọn file từ máy tính (ví dụ: <code>T6.26.xlsx</code>). File được xử lý 100% nội bộ trên máy bạn.</p>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+          </div>
+
+          <div class="upload-options">
+            <div class="opt-item">
+              <label for="uploadMonthOverride">Ghi đè tháng (để trống = tự nhận diện):</label>
+              <select id="uploadMonthOverride" class="input-select">
+                <option value="">Tự nhận diện</option>
+                <option value="1">Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+                <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+                <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+                <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
+              </select>
+            </div>
+            <div class="opt-item">
+              <label for="uploadYearOverride">Ghi đè năm:</label>
+              <select id="uploadYearOverride" class="input-select">
+                <option value="">Tự nhận diện</option>
+                <option value="2025">2025</option><option value="2026">2026</option><option value="2027">2027</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="progressBox" class="progress-box hidden">
+            <div class="progress-header">
+              <span id="progressLabel">Đang chuẩn bị...</span>
+              <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="progressBar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Months List -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Các tháng đã lưu</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-outline btn-sm hidden" id="btnSyncAllCloud">Đồng bộ lên Cloud</button>
+              <span class="badge-muted" id="savedMonthsTotalLabel">0 tháng</span>
+            </div>
+          </div>
+          <div id="savedMonthsList" class="months-list">
+            <div class="muted-placeholder">Chưa có tháng nào được lưu.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Last Processed Stats Summary -->
+      <div id="processStatsCard" class="card hidden">
+        <div class="card-header">
+          <h3 id="processStatsTitle">Kết quả làm sạch dữ liệu</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportCleanedRaw">Xuất file Excel đã làm sạch</button>
+          </div>
+        </div>
+        <div class="diag-grid" id="diagGrid"></div>
+      </div>
+
+      <!-- Data Preview Table -->
+      <div id="previewCard" class="card hidden">
+        <div class="card-header flex-wrap">
+          <h3 id="previewTitle">Xem trước dữ liệu đã xử lý</h3>
+          <div class="preview-toolbar">
+            <input type="search" id="previewSearch" class="input-text" placeholder="Tìm biển số, địa chỉ, số khung" />
+            <label class="checkbox-inline"><input type="checkbox" id="chkOnlyCars" checked /> Chỉ Ô tô con</label>
+            <label class="checkbox-inline"><input type="checkbox" id="chkOnlyValidYear" checked /> Chỉ NSX 2020–2026</label>
+            <label class="checkbox-inline"><input type="checkbox" id="chkOnlyImputed" /> Chỉ dòng đã bổ sung/rà soát</label>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="previewTable">
+            <thead id="previewThead"></thead>
+            <tbody id="previewTbody"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar">
+          <span id="previewPageInfo" class="muted-text">—</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-outline btn-sm" id="btnPrevPage">← Trước</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnNextPage">Sau →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REVIEW & SELF-LEARNING -->
+    <section id="tab-review" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h1 class="page-title">Rà soát ô trống &amp; Quy tắc tự học</h1>
+          <p class="page-subtitle">Sửa nhanh các dòng chưa chắc chắn (thiếu Loại xe/Nhãn hiệu hoặc Tỉnh cũ cần kiểm tra). Khi lưu, hệ thống tự cập nhật lại toàn bộ 3 bảng báo cáo và ghi nhớ cho các tháng sau.</p>
+        </div>
+        <div class="period-bar">
+          <label for="reviewMonthSelect" class="control-label-dark">Tháng đang rà soát:</label>
+          <select id="reviewMonthSelect" class="input-select"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header flex-wrap">
+          <h3>Danh sách dòng cần rà soát</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-outline btn-sm active-filter" data-revfilter="ALL">Tất cả</button>
+            <button type="button" class="btn btn-outline btn-sm" data-revfilter="MISSING_INFO">Thiếu Loại xe / Nhãn hiệu</button>
+            <button type="button" class="btn btn-outline btn-sm" data-revfilter="LOW_PROVINCE">Tỉnh cũ độ tin cậy thấp</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="reviewTable">
+            <thead>
+              <tr>
+                <th>Vấn đề</th>
+                <th>Biển số</th>
+                <th>Địa chỉ</th>
+                <th>Tỉnh mới</th>
+                <th>Tỉnh cũ</th>
+                <th>Số khung / Số loại</th>
+                <th>Loại xe</th>
+                <th>Nhãn hiệu</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="reviewTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Quy tắc Tỉnh thành đã học (Địa chỉ → Tỉnh mới / Tỉnh cũ)</h3>
+          <span class="badge-muted" id="provRulesCountLabel">0 quy tắc</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Loại khớp</th>
+                <th>Mẫu địa chỉ khớp</th>
+                <th>Tỉnh mới</th>
+                <th>Tỉnh cũ</th>
+                <th>Cập nhật lúc</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="provRulesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Quy tắc Xe đã học (Số loại / VIN → Nhãn hiệu / Loại xe)</h3>
+          <button type="button" class="btn btn-outline btn-sm" id="btnAddRuleToggle">+ Thêm quy tắc xe</button>
+        </div>
+        <div id="addRuleForm" class="rule-form hidden">
+          <select id="ruleMatchType" class="input-select">
+            <option value="MODEL">Theo Số loại</option>
+            <option value="VIN8">Theo 8 ký tự đầu Số khung</option>
+          </select>
+          <input type="text" id="ruleMatchValue" class="input-text" placeholder="Ví dụ: VF 3 PLUS 94KL05 hoặc RLNVBL9K" />
+          <input type="text" id="ruleBrand" class="input-text" placeholder="Nhãn hiệu (VD: VINFAST)" />
+          <select id="ruleType" class="input-select">
+            <option value="Ô tô con">Ô tô con</option>
+            <option value="Tải pickup cabin kép">Tải pickup cabin kép</option>
+            <option value="Tải VAN">Tải VAN</option>
+            <option value="Ô tô tải">Ô tô tải</option>
+            <option value="Ô tô khách">Ô tô khách</option>
+            <option value="Máy đào bánh xích">Máy đào bánh xích</option>
+            <option value="Khác">Khác</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="btnSaveRule">Lưu quy tắc</button>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Loại khớp</th>
+                <th>Giá trị khớp</th>
+                <th>Nhãn hiệu</th>
+                <th>Loại xe</th>
+                <th>Cập nhật lúc</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rulesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 3 REPORT TABLES -->
+    <section id="tab-reports" class="tab-panel">
+      <div class="section-header flex-wrap">
+        <div>
+          <h1 class="page-title">Báo cáo 3 bảng chuẩn THACO AUTO</h1>
+          <p class="page-subtitle" id="reportSubtitle">Hiển thị theo đúng cấu trúc file mẫu với bộ lọc màu biển trực tiếp.</p>
+        </div>
+        <div class="btn-row flex-wrap">
+          <div class="subtab-group">
+            <button type="button" class="subtab-btn active" data-report="t1">Bảng 1: Thương hiệu</button>
+            <button type="button" class="subtab-btn" data-report="t2">Bảng 2: Dòng xe</button>
+            <button type="button" class="subtab-btn" data-report="t3">Bảng 3: Tỉnh thành</button>
+          </div>
+          <select id="reportViewMode" class="input-select">
+            <option value="ACTIVE">Tháng có dữ liệu + Quý + Lũy kế</option>
+            <option value="FULL">Đầy đủ T1–T12 + Quý + Lũy kế</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="btnExportReportTab">Xuất Excel 3 bảng</button>
+        </div>
+      </div>
+
+      <div id="reportNoteBar" class="info-banner"></div>
+
+      <div class="card report-card">
+        <div class="report-scroll" id="reportTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: USER MANAGEMENT (ADMIN ONLY) -->
+    <section id="tab-users" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h1 class="page-title">Phân quyền &amp; Quản lý tài khoản</h1>
+          <p class="page-subtitle">Tài khoản <strong>Admin</strong> toàn quyền nạp/xử lý dữ liệu và đồng bộ lên Cloud. Tài khoản <strong>Công ty tỉnh thành</strong> chỉ xem và lọc dữ liệu thuộc phạm vi Công ty được gán.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 id="userFormTitle">Tạo hoặc cập nhật tài khoản</h3>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="btnCancelEditUser">Hủy sửa</button>
+        </div>
+        <form id="userManageForm" class="card-body-pad">
+          <div class="user-form-grid">
+            <div>
+              <label for="uUsername" class="control-label-dark">Tên đăng nhập</label>
+              <input type="text" id="uUsername" class="input-text" style="width:100%" placeholder="vd: tphcm_user" required />
+            </div>
+            <div>
+              <label for="uDisplayName" class="control-label-dark">Tên hiển thị</label>
+              <input type="text" id="uDisplayName" class="input-text" style="width:100%" placeholder="vd: THACO AUTO TPHCM" required />
+            </div>
+            <div>
+              <label for="uPassword" class="control-label-dark">Mật khẩu <span class="muted-text" id="uPwdHint">(tối thiểu 6 ký tự)</span></label>
+              <input type="password" id="uPassword" class="input-text" style="width:100%" placeholder="Nhập mật khẩu" />
+            </div>
+            <div>
+              <label for="uRole" class="control-label-dark">Vai trò</label>
+              <select id="uRole" class="input-select" style="width:100%">
+                <option value="COMPANY">Công ty tỉnh thành (Chỉ xem &amp; lọc)</option>
+                <option value="ADMIN">Admin (Toàn quyền nạp &amp; xử lý)</option>
+              </select>
+            </div>
+            <div>
+              <label for="uActive" class="control-label-dark">Trạng thái</label>
+              <select id="uActive" class="input-select" style="width:100%">
+                <option value="true">Đang hoạt động</option>
+                <option value="false">Tạm khóa</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="uCompaniesSection" class="mt-16">
+            <div class="flex-between">
+              <span class="control-label-dark">Phân quyền Công ty tỉnh thành được xem:</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" id="btnSelectAllCo">Chọn tất cả</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btnClearAllCo">Bỏ chọn</button>
+              </div>
+            </div>
+            <div id="userCompaniesGrid" class="company-check-grid mt-8"></div>
+          </div>
+
+          <div class="btn-row mt-16">
+            <button type="submit" class="btn btn-primary">Lưu tài khoản</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Danh sách tài khoản</h3>
+          <span class="badge-muted" id="usersCountLabel">0 tài khoản</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tên đăng nhập</th>
+                <th>Tên hiển thị</th>
+                <th>Vai trò</th>
+                <th>Công ty được phân quyền</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SETTINGS & BACKUP -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h1 class="page-title">Cài đặt, Sao lưu &amp; Bảng tra cứu 63 → 34 Tỉnh thành</h1>
+          <p class="page-subtitle">Toàn bộ dữ liệu lưu trực tiếp trên trình duyệt máy tính (IndexedDB). Bạn nên sao lưu JSON định kỳ để lưu trữ an toàn.</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-header"><h3>Sao lưu &amp; Khôi phục dữ liệu</h3></div>
+          <div class="card-body-pad">
+            <p class="muted-text">Xuất toàn bộ số liệu tổng hợp các tháng đã xử lý và quy tắc tự học ra file JSON để chuyển máy hoặc lưu dự phòng.</p>
+            <div class="btn-row mt-12">
+              <button type="button" class="btn btn-primary" id="btnBackupJson">Tải xuống file sao lưu (.json)</button>
+              <button type="button" class="btn btn-outline" id="btnRestoreJson">Khôi phục từ file (.json)</button>
+              <input type="file" id="restoreJsonInput" accept=".json" hidden />
+            </div>
+            <hr class="divider" />
+            <p class="muted-text">Xóa toàn bộ dữ liệu các tháng đã lưu trên máy này:</p>
+            <button type="button" class="btn btn-danger btn-sm mt-8" id="btnClearAll">Xóa toàn bộ dữ liệu nội bộ</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3>Quy tắc nghiệp vụ đang áp dụng</h3></div>
+          <div class="card-body-pad">
+            <ul class="rule-list">
+              <li><strong>Phạm vi xe:</strong> Chỉ tính <code>Loại xe = Ô tô con</code> (không tính bán tải Pickup, VAN, tập lái, tải, khách).</li>
+              <li><strong>Năm sản xuất:</strong> Chỉ thống kê các xe có <code>Năm sản xuất</code> từ <strong>2020 đến 2026</strong>.</li>
+              <li><strong>Trạng thái:</strong> <code>Đăng ký xe lần đầu</code> (ĐK Mới) và <code>Đăng ký sang tên xe</code> (ĐK Sang tên).</li>
+              <li><strong>Màu biển:</strong> Mặc định lấy tất cả; bộ lọc hỗ trợ tách <em>Biển trắng (Không KD)</em>, <em>Biển vàng (Kinh doanh)</em>, <em>Biển xanh</em>.</li>
+              <li><strong>MAZDA PREMIUM:</strong> Gồm các dòng <code>CX-60</code>, <code>CX-90</code>, <code>MX-5</code>.</li>
+              <li><strong>Xe Trung Quốc khác:</strong> Ngoài BYD, Omoda, Jaecoo, Geely, Lynk&amp;Co, MG → cộng vào dòng <em>Xe khác</em> (dưới SUBARU).</li>
+              <li><strong>THACO AUTO Bảng 1:</strong> KIA + Mazda + Mazda Premium + Peugeot + BMW + MINI + Jeep &amp; RAM.</li>
+              <li><strong>THACO AUTO Bảng 2 &amp; 3:</strong> <code>JEEP &amp; RAM</code> cộng dồn vào <strong>PEUGEOT</strong> (dòng <code>PG (KHÁC)</code> ở Bảng 2); <code>MINI</code> cộng dồn vào <strong>BMW</strong> (dòng <code>BMW (KHÁC)</code> ở Bảng 2).</li>
+              <li><strong>Tỷ trọng Bảng 1:</strong> Khi ĐK Mới = 0 hiển thị dấu <code>-</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header flex-wrap">
+          <h3>Từ điển quy đổi 34 Tỉnh/Thành mới ↔ 63 Tỉnh/Thành cũ (Nghị quyết 202/2025/QH15)</h3>
+          <input type="search" id="provRefSearch" class="input-text" placeholder="Tìm tỉnh thành..." />
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Tỉnh/Thành mới (34)</th>
+                <th>Các Tỉnh/Thành cũ hợp thành (63)</th>
+                <th>Số lượng tỉnh cũ</th>
+                <th>Công ty Tỉnh thành THACO AUTO</th>
+              </tr>
+            </thead>
+            <tbody id="provRefTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Login Overlay (Shown in Cloud Mode when not authenticated) -->
+  <div id="loginOverlay" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="assets/logo-thaco-auto-2.webp" alt="THACO AUTO" class="login-logo" />
+      </div>
+      <h1 id="loginTitle" class="login-title">Đăng nhập hệ thống</h1>
+      <p class="login-sub">Phân tích đăng ký mới &amp; sang tên xe du lịch</p>
+      <form id="loginForm" class="login-form">
+        <div class="login-field">
+          <label for="loginUsername">Tên đăng nhập</label>
+          <input type="text" id="loginUsername" class="input-text" style="width:100%" autocomplete="username" required />
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">Mật khẩu</label>
+          <input type="password" id="loginPassword" class="input-text" style="width:100%" autocomplete="current-password" required />
+        </div>
+        <div id="loginError" class="login-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%" id="btnLoginSubmit">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Password Dialog -->
+  <dialog id="pwdModal" class="modal-dialog">
+    <form id="pwdForm" method="dialog" class="modal-box">
+      <h3 style="margin:0 0 12px">Đổi mật khẩu</h3>
+      <div class="login-field">
+        <label for="oldPwdInput">Mật khẩu hiện tại</label>
+        <input type="password" id="oldPwdInput" class="input-text" style="width:100%" required />
+      </div>
+      <div class="login-field mt-8">
+        <label for="newPwdInput">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+        <input type="password" id="newPwdInput" class="input-text" style="width:100%" required minlength="6" />
+      </div>
+      <div id="pwdError" class="login-error hidden mt-8"></div>
+      <div class="btn-row mt-16" style="justify-content:flex-end">
+        <button type="button" class="btn btn-outline" id="btnCancelPwd">Hủy</button>
+        <button type="submit" class="btn btn-primary">Cập nhật mật khẩu</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (Offline Local Bundles) -->
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/exceljs.min.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="data/vn-admin-db.js"></script>
+  <script src="data/vin-rules.js"></script>
+  <script src="js/constants.js?v=13"></script>
+  <script src="js/normalizer.js?v=13"></script>
+  <script src="js/province-resolver.js?v=13"></script>
+  <script src="js/vin-decoder.js?v=13"></script>
+  <script src="js/aggregator.js?v=13"></script>
+  <script src="js/storage.js?v=13"></script>
+  <script src="js/api-client.js?v=13"></script>
+  <script src="js/excel-export.js?v=13"></script>
+  <script src="app.js?v=13"></script>
+</body>
+</html>

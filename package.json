@@ -1,0 +1,9 @@
+{
+  "name": "thaco-auto-sang-ten-analytics",
+  "version": "2.0.0",
+  "private": true,
+  "description": "THACO AUTO - Web App Phan Tich Dang Ky & Sang Ten Xe Du Lich",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
