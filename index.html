@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>THACO AUTO — Phân Tích Đăng Ký & Sang Tên Xe Du Lịch</title>
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
-<body>
+<body class="auth-locked">
   <!-- Top Corporate Header -->
   <header class="topbar">
     <div class="topbar-brand">
@@ -624,14 +624,14 @@
   </main>
 
   <!-- Login Overlay (Shown in Cloud Mode when not authenticated) -->
-  <div id="loginOverlay" class="login-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="login-card">
       <div class="login-brand">
         <img src="assets/logo-thaco-auto-2.webp" alt="THACO AUTO" class="login-logo" />
       </div>
       <h1 id="loginTitle" class="login-title">Đăng nhập hệ thống</h1>
       <p class="login-sub">Phân tích đăng ký mới &amp; sang tên xe du lịch</p>
-      <form id="loginForm" class="login-form">
+      <form id="loginForm" class="login-form" onsubmit="return false;">
         <div class="login-field">
           <label for="loginUsername">Tên đăng nhập</label>
           <input type="text" id="loginUsername" class="input-text" style="width:100%" autocomplete="username" required />
@@ -641,7 +641,7 @@
           <input type="password" id="loginPassword" class="input-text" style="width:100%" autocomplete="current-password" required />
         </div>
         <div id="loginError" class="login-error hidden"></div>
-        <button type="submit" class="btn btn-primary btn-lg" style="width:100%" id="btnLoginSubmit">Đăng nhập</button>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%" id="btnLoginSubmit" disabled>Đăng nhập</button>
       </form>
     </div>
   </div>
@@ -683,6 +683,6 @@
   <script src="js/storage.js?v=13"></script>
   <script src="js/api-client.js?v=13"></script>
   <script src="js/excel-export.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

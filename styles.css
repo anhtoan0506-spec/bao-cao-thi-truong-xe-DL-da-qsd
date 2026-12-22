@@ -56,6 +56,12 @@ html, body {
 }
 
 .hidden { display: none !important; }
+body.auth-locked > .topbar,
+body.auth-locked > .nav-tabs,
+body.auth-locked > .global-filter-bar,
+body.auth-locked > main {
+  display: none !important;
+}
 .mt-8 { margin-top: 8px; }
 .mt-12 { margin-top: 12px; }
 .mt-16 { margin-top: 16px; }

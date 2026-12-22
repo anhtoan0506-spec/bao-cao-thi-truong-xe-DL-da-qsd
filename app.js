@@ -1538,6 +1538,22 @@
     }
   }
 
+  function showLoginScreen() {
+    document.body.classList.add('auth-locked');
+    const overlay = document.getElementById('loginOverlay');
+    if (overlay) overlay.classList.remove('hidden');
+    const btn = document.getElementById('btnLoginSubmit');
+    if (btn) btn.disabled = false;
+    const input = document.getElementById('loginUsername');
+    if (input) input.focus();
+  }
+
+  function hideLoginScreen() {
+    const overlay = document.getElementById('loginOverlay');
+    if (overlay) overlay.classList.add('hidden');
+    document.body.classList.remove('auth-locked');
+  }
+
   function wireAuthAndUsersEvents() {
     // Login Form
     const loginForm = document.getElementById('loginForm');
@@ -1553,7 +1569,7 @@
           const username = document.getElementById('loginUsername').value.trim();
           const password = document.getElementById('loginPassword').value;
           state.currentUser = await API.login(username, password);
-          document.getElementById('loginOverlay').classList.add('hidden');
+          hideLoginScreen();
           document.getElementById('loginPassword').value = '';
           applyRolePermissions();
           await refreshState();
@@ -1577,7 +1593,7 @@
         state.currentUser = null;
         state.allMonths = [];
         state.filters = { company: 'ALL', newProvince: 'ALL', oldProvince: 'ALL', usageType: 'ALL', fuel: 'ALL' };
-        document.getElementById('loginOverlay').classList.remove('hidden');
+        showLoginScreen();
       });
     }
 
@@ -1732,10 +1748,11 @@
     }
 
     if (state.cloudMode && !state.currentUser) {
-      document.getElementById('loginOverlay').classList.remove('hidden');
+      showLoginScreen();
       return;
     }
 
+    hideLoginScreen();
     applyRolePermissions();
     await refreshState();
   });
